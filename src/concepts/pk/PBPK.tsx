@@ -16,12 +16,20 @@ import { fmt } from '../../lib/stats'
 import pbpkFigure from '../../assets/pbpk-organs.webp'
 
 const T_MAX = 24
+// Linear zooms time in: on a linear axis the distribution + elimination all
+// happen in the first ~half-day, so the back half of a 24 h window is dead flat.
+const T_MAX_LINEAR = 12
 const DOSE_MIN = 20
 const DOSE_MAX = 200
 // Stable axes from slider ranges: log spans the whole disposition; the IV peak
 // (Dose/Vb at max dose) pins the top so raising the dose visibly lifts the curve.
-const C_TOP = (DOSE_MAX / PBPK_VB) * 1.02
+const C_TOP_LOG = (DOSE_MAX / PBPK_VB) * 1.02
 const C_MIN = 0.01
+// Linear view is a different story: the IV bolus starts at Dose/Vb (~18–36 mg/L)
+// but redistributes within minutes to Dose/Vdss (~0.5–2.5 mg/L), where the whole
+// disposition + organ overlay actually lives. So the linear axis targets that band
+// (raising the dose still visibly lifts it); the brief entry spike clips to the box.
+const C_TOP_LINEAR = 2.5
 
 // organs shown in the overlay (the pedagogically important four)
 const OVERLAY: PbpkOrgan[] = ['liver', 'kidney', 'muscle', 'fat']
@@ -180,11 +188,11 @@ export default function PBPK() {
             <ConcCurve
               ariaLabel="Plasma concentration–time curve for the PBPK model"
               series={[...organSeries, plasma]}
-              tMax={T_MAX}
-              cMax={C_TOP}
+              tMax={scale === 'log' ? T_MAX : T_MAX_LINEAR}
+              cMax={scale === 'log' ? C_TOP_LOG : C_TOP_LINEAR}
               cMin={C_MIN}
               log={scale === 'log'}
-              xTicks={[0, 6, 12, 18, 24]}
+              xTicks={scale === 'log' ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12]}
             />
           </Box>
 

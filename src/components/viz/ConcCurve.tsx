@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import Chart, { XAxis } from './Chart'
 import { chart } from '../../theme'
 
@@ -47,6 +48,7 @@ export default function ConcCurve({
 }) {
   const autoMax = Math.max(cMax ?? 0, ...series.flatMap((s) => s.points.map((p) => p.c)), 1e-6)
   const top = cMax ?? autoMax * 1.08
+  const clipId = useId()
 
   return (
     <Chart ariaLabel={ariaLabel}>
@@ -76,6 +78,13 @@ export default function ConcCurve({
 
         return (
           <g>
+            {/* clip curves to the plot box so a tall spike (e.g. IV-bolus peak) can't escape the frame */}
+            <defs>
+              <clipPath id={clipId}>
+                <rect x={mg.l} y={mg.t} width={pw} height={ph} />
+              </clipPath>
+            </defs>
+
             {/* therapeutic window band */}
             {band && (
               <g>
@@ -119,29 +128,31 @@ export default function ConcCurve({
               </g>
             ))}
 
-            {/* fills then lines */}
-            {series.map((s, i) =>
-              s.fill ? (
+            {/* fills then lines (clipped to the plot box) */}
+            <g clipPath={`url(#${clipId})`}>
+              {series.map((s, i) =>
+                s.fill ? (
+                  <path
+                    key={`f${i}`}
+                    d={`${toPath(s.points)} L ${xs(s.points[s.points.length - 1].t)} ${baseline} L ${xs(s.points[0].t)} ${baseline} Z`}
+                    fill={s.color}
+                    opacity={0.14}
+                  />
+                ) : null,
+              )}
+              {series.map((s, i) => (
                 <path
-                  key={`f${i}`}
-                  d={`${toPath(s.points)} L ${xs(s.points[s.points.length - 1].t)} ${baseline} L ${xs(s.points[0].t)} ${baseline} Z`}
-                  fill={s.color}
-                  opacity={0.14}
+                  key={`l${i}`}
+                  d={toPath(s.points)}
+                  fill="none"
+                  stroke={s.color}
+                  strokeWidth={s.width ?? 2.5}
+                  strokeDasharray={s.dashed ? '6 5' : undefined}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
                 />
-              ) : null,
-            )}
-            {series.map((s, i) => (
-              <path
-                key={`l${i}`}
-                d={toPath(s.points)}
-                fill="none"
-                stroke={s.color}
-                strokeWidth={s.width ?? 2.5}
-                strokeDasharray={s.dashed ? '6 5' : undefined}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-            ))}
+              ))}
+            </g>
 
             {/* series direct labels at the last point */}
             {series.map((s, i) =>
