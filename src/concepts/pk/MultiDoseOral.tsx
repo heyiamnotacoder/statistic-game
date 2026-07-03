@@ -19,12 +19,16 @@ const THALF_MIN = 4
 const THALF_MAX = 16
 const N_DOSES = 12
 const T_WINDOW = N_DOSES * TAU_MAX
-// stable ceiling: worst-case steady-state peak evaluated once at the extremes
+// Stable ceiling pinned by DOSE (height param) at the *default* cadence (τ 12 h,
+// t½ 10 h) — not the worst-case accumulation corner (max dose + shortest τ +
+// longest t½), which is ~2× taller and buried the everyday curve in the bottom
+// sliver. Max dose now fills the frame; pushing τ/t½ into heavy accumulation
+// overshoots and clips cleanly. The 2–6 target window lands in the upper-middle.
 const C_TOP = (() => {
-  const k = kFromHalfLife(THALF_MAX)
+  const k = kFromHalfLife(10)
   const single = (dt: number) => oralBateman(DOSE_MAX, F, V, ka, k, dt)
   const g = linspace(0, T_WINDOW, 400)
-  return Math.max(...g.map((t) => multiDose(single, TAU_MIN, N_DOSES, t))) * 1.06
+  return Math.max(...g.map((t) => multiDose(single, 12, N_DOSES, t))) * 0.82
 })()
 const DEFAULTS = { dose: 100, tau: 12, thalf: 10 }
 

@@ -65,7 +65,12 @@ export default function AbsorptionDistribution() {
         setK21(DEFAULTS.k21)
         setScale('log')
       }}
-      formula={<FormulaBlock latex={`\\text{depot} \\xrightarrow{k_a} \\text{central} \\underset{k_{21}}{\\overset{k_{12}}{\\rightleftharpoons}} \\text{tissue} \\xrightarrow{k_{10}}`} size={0.86} />}
+      formula={
+        <FormulaBlock
+          latex={`\\begin{array}{ccc} & \\text{tissue} & \\\\ & \\Big\\updownarrow{\\scriptstyle\\,k_{12}/k_{21}} & \\\\ \\text{depot} \\xrightarrow{k_a} & \\text{central} & \\xrightarrow{k_{10}} \\end{array}`}
+          size={0.82}
+        />
+      }
       readouts={
         <>
           <StatReadout label="Cmax" value={`${fmt(cmax, 2)} mg/L`} color={chart.lime} size="lg" />

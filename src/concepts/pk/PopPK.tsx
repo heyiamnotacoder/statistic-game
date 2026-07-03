@@ -14,8 +14,10 @@ import { quantile } from '../../lib/stats'
 const V_MED = 35
 const CL_MED = 5
 const DOSE = 100
-// stable frame: ~3× the typical C0 so widening CV fans the strands within it
-const C_TOP = (DOSE / V_MED) * 3
+// stable frame: ~2.5× the typical C0 — enough headroom for the 5–95% band to fan
+// out as CV widens, without leaving the top third of the plot empty at defaults.
+// Rare small-V outlier strands overshoot and are clipped to the plot box.
+const C_TOP = (DOSE / V_MED) * 2.5
 const CV_MAX = 60
 const DEFAULTS = { cvCL: 40, cvV: 25, n: 40 }
 
@@ -94,17 +96,24 @@ export default function PopPK() {
               ' Z'
             return (
               <g>
+                <defs>
+                  <clipPath id="poppk-plot">
+                    <rect x={mg.l} y={mg.t} width={pw} height={ph} />
+                  </clipPath>
+                </defs>
                 {[0, top / 4, top / 2, (3 * top) / 4, top].map((c, i) => (
                   <g key={i}>
                     <line x1={mg.l} x2={mg.l + pw} y1={ys(c)} y2={ys(c)} stroke={chart.grid} />
                     <text x={mg.l - 8} y={ys(c) + 4} textAnchor="end" fill={chart.label} style={{ fontSize: 11, fontFamily: '"DM Mono", monospace' }}>{c >= 1 ? c.toFixed(1) : c.toFixed(2)}</text>
                   </g>
                 ))}
-                {patients.map((p, i) => (
-                  <path key={i} d={path(p)} fill="none" stroke={chart.lime} strokeWidth={1} opacity={0.18} />
-                ))}
-                <path d={areaPath} fill={chart.teal} opacity={0.16} />
-                <path d={path(band.map((b) => b.med))} fill="none" stroke={chart.teal} strokeWidth={2.8} />
+                <g clipPath="url(#poppk-plot)">
+                  {patients.map((p, i) => (
+                    <path key={i} d={path(p)} fill="none" stroke={chart.lime} strokeWidth={1} opacity={0.18} />
+                  ))}
+                  <path d={areaPath} fill={chart.teal} opacity={0.16} />
+                  <path d={path(band.map((b) => b.med))} fill="none" stroke={chart.teal} strokeWidth={2.8} />
+                </g>
                 <text x={xs(tMax) - 6} y={ys(band[band.length - 1].med) - 8} textAnchor="end" fill={chart.teal} style={{ fontSize: 12, fontWeight: 700, fontFamily: '"Figtree", sans-serif' }}>median · 5–95%</text>
                 <XAxis ticks={[0, 12, 24, 36, 48]} y={mg.t + ph} scale={xs} format={(t) => String(t)} />
                 <text x={mg.l + pw / 2} y={h - 6} textAnchor="middle" fill={chart.label} style={{ fontSize: 12, fontWeight: 600, fontFamily: '"Figtree", sans-serif' }}>time (h)</text>

@@ -13,18 +13,28 @@ import { chart } from '../theme'
 import { sd, fmt } from '../lib/stats'
 import { gridDist } from '../lib/distributions'
 
-type Shape = 'uniform' | 'skewed' | 'bimodal'
+type Shape = 'uniform' | 'normal' | 'skewed' | 'bimodal'
+
+// population centre/spread for the normal shape, sized to sit inside [0,1]
+const NORMAL_MU = 0.5
+const NORMAL_SD = 0.14
 
 const PDFS: Record<Shape, (x: number) => number> = {
   uniform: () => 1,
+  normal: (x) => Math.exp(-((x - NORMAL_MU) ** 2) / (2 * NORMAL_SD ** 2)),
   skewed: (x) => Math.exp(-4.5 * x),
   bimodal: (x) =>
     Math.exp(-((x - 0.22) ** 2) / (2 * 0.075 ** 2)) + 0.85 * Math.exp(-((x - 0.74) ** 2) / (2 * 0.09 ** 2)),
 }
 
+// standard normal via Box–Muller
+const boxMuller = () =>
+  Math.sqrt(-2 * Math.log(Math.max(Math.random(), 1e-12))) * Math.cos(2 * Math.PI * Math.random())
+
 function drawOne(shape: Shape): number {
   const u = Math.random()
   if (shape === 'uniform') return u
+  if (shape === 'normal') return Math.min(1, Math.max(0, NORMAL_MU + NORMAL_SD * boxMuller()))
   if (shape === 'skewed') return -Math.log(1 - u * (1 - Math.exp(-4.5))) / 4.5
   // bimodal: pick a hump, then Box–Muller
   const hump = Math.random() < 0.55 ? [0.22, 0.075] : [0.74, 0.09]
@@ -116,6 +126,7 @@ export default function SamplingCLT() {
               }}
               options={[
                 { value: 'uniform', label: 'Uniform' },
+                { value: 'normal', label: 'Normal' },
                 { value: 'skewed', label: 'Skewed' },
                 { value: 'bimodal', label: 'Bimodal' },
               ]}
