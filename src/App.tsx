@@ -23,7 +23,7 @@ function ThemedShell({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ThemedShell>
         <Routes>
           <Route path="/" element={<Landing domain="biostat" />} />
