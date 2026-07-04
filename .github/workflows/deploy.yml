@@ -29,10 +29,11 @@ jobs:
 
       - run: npm ci
 
-      # Serve from /<repo>/ so asset URLs and the router basename are correct.
+      # Custom domain (statistics.by-dhruvik.in) serves from root, so build
+      # with base '/'. public/CNAME keeps the domain registered across deploys.
       - run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_BASE: /
 
       - uses: actions/upload-pages-artifact@v3
         with:
