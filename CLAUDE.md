@@ -92,4 +92,4 @@ Closed-form solutions plus `rk4Scalar` / `rk4Vector` numerical integrators. The 
 
 ## Browser verification
 
-To confirm a visual change in the running app, use the browser-harness skill to drive Chrome (navigate to `http://localhost:5174/c/<id>`, screenshot, iterate). MUI's Slider ignores synthetic `dispatchEvent` pointer events — to test a drag, use real CDP `Input.dispatchMouseEvent` press+move and call `cdp("Page.bringToFront")` first (a backgrounded tab makes `Page.captureScreenshot` hang).
+To confirm a visual change in the running app, use the browser tools available in the session (navigate to `http://localhost:5174/c/<id>`, screenshot, iterate). MUI's Slider ignores synthetic `dispatchEvent` pointer events — to test a drag, use real CDP `Input.dispatchMouseEvent` press+move and call `cdp("Page.bringToFront")` first (a backgrounded tab makes `Page.captureScreenshot` hang).
